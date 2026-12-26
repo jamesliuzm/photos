@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>相册管理 · liugy</title>
+<meta name="robots" content="noindex, nofollow" />
+<link rel="stylesheet" href="assets/css/site.css" />
+<link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+<body class="admin-body">
+
+  <!-- 登录 / 首次设置口令 -->
+  <div class="gate" id="gate">
+    <form class="gate-card" id="gate-form" autocomplete="on">
+      <p class="gate-kicker">liugy</p>
+      <h1 class="gate-title">相册管理</h1>
+      <p class="gate-sub" id="gate-sub">请输入管理口令</p>
+      <label class="field">
+        <span class="field-label" id="gate-label">口令</span>
+        <input type="password" id="gate-pass" required minlength="4" placeholder="至少 4 位" />
+      </label>
+      <p class="msg" id="gate-msg" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit" id="gate-submit">进入</button>
+      <a class="gate-back" href="./">返回网站</a>
+    </form>
+  </div>
+
+  <!-- 主体 -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <span class="dotmark"></span>
+          <span>相册管理</span>
+          <span class="mode" id="mode-badge">本地草稿模式</span>
+        </div>
+        <div class="topbar-actions">
+          <a class="btn btn-ghost" href="./" target="_blank" rel="noopener">查看网站</a>
+          <button class="btn btn-ghost" id="btn-lock" type="button">锁定</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="panels">
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>上传照片</h2>
+          <p class="hint">上传前会在浏览器里压缩为长边 2200px 的 JPEG，原图不会外泄。</p>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="选择或拖入图片">
+          <input type="file" id="file-input" accept="image/*" multiple hidden />
+          <p class="dz-title">拖入照片，或点击选择</p>
+          <p class="dz-sub">支持多选 · 自动压缩 · 按上传时间倒序展示</p>
+        </div>
+
+        <ul class="log" id="log" aria-live="polite"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>照片列表 <span class="count" id="count">0</span></h2>
+          <p class="hint" id="list-hint">点说明文字即可修改，回车或失焦保存。</p>
+        </div>
+        <div class="grid" id="photo-grid"></div>
+        <p class="empty-note" id="list-empty" hidden>还没有照片。</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>连接设置</h2>
+          <p class="hint">照片保存在你的 GitHub 仓库里，朋友端只读取静态文件，不需要登录。</p>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span class="field-label">GitHub 用户名</span>
+            <input type="text" id="cfg-owner" placeholder="例如 liugy" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span class="field-label">仓库名</span>
+            <input type="text" id="cfg-repo" placeholder="例如 photos" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span class="field-label">分支（留空自动识别）</span>
+            <input type="text" id="cfg-branch" placeholder="main" spellcheck="false" />
+          </label>
+          <label class="field field-wide">
+            <span class="field-label">Personal Access Token（Contents: Read and write）</span>
+            <input type="password" id="cfg-token" placeholder="github_pat_..." spellcheck="false" />
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn btn-primary" id="btn-save" type="button">保存并测试连接</button>
+          <button class="btn btn-ghost" id="btn-clear" type="button">清除本机配置</button>
+        </div>
+        <p class="msg" id="cfg-msg" role="alert"></p>
+
+        <details class="guide">
+          <summary>首次配置 / 部署步骤</summary>
+          <ol>
+            <li>在 GitHub 新建一个 <strong>Public</strong> 仓库（例如 <code>photos</code>），勾选 <strong>Add a README file</strong>。</li>
+            <li>把本目录所有文件上传到该仓库根目录（网页 Add file → Upload files，或本地 git push）。</li>
+            <li>仓库 Settings → Pages → Source 选 <strong>Deploy from a branch</strong>，分支 <code>main</code>、目录 <code>/ (root)</code>，保存。</li>
+            <li>同页 Custom domain 填 <code>www.liugy.com</code>，保存后勾选 <strong>Enforce HTTPS</strong>。</li>
+            <li>在域名 DNS 服务商把 <code>www</code> 的 CNAME 指向 <code>你的用户名.github.io</code>（原 Coze 的 CNAME 记录需删除）。</li>
+            <li>生成 Token：GitHub Settings → Developer settings → Personal access tokens → <strong>Fine-grained tokens</strong>，只授权该仓库的 <strong>Contents: Read and write</strong>。</li>
+            <li>回到本页填入用户名、仓库名、Token，保存并测试；之后设置管理口令即可上传。</li>
+          </ol>
+          <p class="warn-note">Token 只保存在当前浏览器 localStorage，不会写进代码；公共电脑上用完请点「清除本机配置」。</p>
+        </details>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
